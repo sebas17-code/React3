@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Horizonte Exquisito</title>
+  <rect width="64" height="64" rx="14" fill="#123642"/>
+  <circle cx="32" cy="32" r="22" fill="none" stroke="#DCEFED" stroke-width="1.6" opacity=".86"/>
+  <path d="M14 38.5c6.4-4.2 11.6-4.2 18 0s11.6 4.2 18 0" fill="none" stroke="#78C7C0" stroke-width="2.7" stroke-linecap="round"/>
+  <path d="M32 12.5 37.5 30 32 26.8 26.5 30 32 12.5Z" fill="#E8755D"/>
+  <path d="M32 26.8v25" stroke="#DCEFED" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="3" fill="#F7F5EF"/>
+</svg>
