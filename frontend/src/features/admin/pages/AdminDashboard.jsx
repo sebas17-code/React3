@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -47,14 +47,52 @@ const Metric = ({ label, value, detail, icon, accent = false }) => (
 )
 
 const AdminDashboard = () => {
-  const { user, refreshSession } = useAuth()
-  const [users, setUsers] = useState(() => getUsers())
+  const { user } = useAuth()
+
+  const [users, setUsers] = useState([])
+  const [usersLoading, setUsersLoading] = useState(true)
   const [query, setQuery] = useState('')
   const [selectedUser, setSelectedUser] = useState(null)
-  const [form, setForm] = useState({ nombre: '', correo: '', telefono: '', rol: 'cliente', estado: 'activo' })
+  const [form, setForm] = useState({
+    nombre: '',
+    correo: '',
+    telefono: '',
+    rol: 'cliente',
+    estado: 'activo',
+  })
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [catalogState, setCatalogState] = useState(() => Object.fromEntries([...destinations, ...packages].map((item) => [item.id, true])))
+
+  const [catalogState, setCatalogState] = useState(() =>
+    Object.fromEntries(
+      [...destinations, ...packages].map((item) => [item.id, true])
+    )
+  )
+
+  // Cargar usuarios locales al abrir el dashboard.
+  useEffect(() => {
+    let active = true
+
+    getUsers()
+      .then((result) => {
+        if (active) setUsers(result)
+      })
+      .catch((loadError) => {
+        if (active) {
+          setError(
+            loadError.message ||
+            'No fue posible cargar los usuarios locales.'
+          )
+        }
+      })
+      .finally(() => {
+        if (active) setUsersLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   const filteredUsers = useMemo(() => users.filter((item) => `${item.nombre} ${item.correo}`.toLocaleLowerCase('es').includes(query.toLocaleLowerCase('es'))), [users, query])
   const clients = users.filter((item) => item.rol === 'cliente')
@@ -66,17 +104,26 @@ const AdminDashboard = () => {
     setError('')
   }
 
-  const saveEdit = () => {
-    try {
-      updateUser(selectedUser.id, form)
-      setUsers(getUsers())
-      refreshSession()
-      setNotice('Los datos del usuario se actualizaron localmente.')
-      setSelectedUser(null)
-    } catch (saveError) {
-      setError(saveError.message || 'No fue posible guardar los cambios.')
-    }
+const saveEdit = async () => {
+  try {
+    await updateUser(selectedUser.id, form)
+
+    const updatedUsers = await getUsers()
+    setUsers(updatedUsers)
+
+    setNotice(
+      'Los datos del usuario de demostración se actualizaron correctamente.'
+    )
+
+    setSelectedUser(null)
+    setError('')
+  } catch (saveError) {
+    setError(
+      saveError.message ||
+      'No fue posible guardar los cambios.'
+    )
   }
+}
 
   const toggleCatalogItem = (id) => setCatalogState((current) => ({ ...current, [id]: !current[id] }))
 
@@ -148,12 +195,19 @@ const AdminDashboard = () => {
             <Table size="small" aria-label="Usuarios registrados localmente">
               <TableHead><TableRow><TableCell>Usuario</TableCell><TableCell>Correo</TableCell><TableCell>Rol</TableCell><TableCell>Estado</TableCell><TableCell align="right">Acción</TableCell></TableRow></TableHead>
               <TableBody>
+                  {usersLoading && (
+                  <TableRow>
+                    <TableCell colSpan={5} align="center">
+                      Cargando cuentas de demostración...
+                    </TableCell>
+                  </TableRow>
+                )}
                 {filteredUsers.map((item) => <TableRow key={item.id} hover>
                   <TableCell><Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}><Avatar sx={{ width: 30, height: 30, bgcolor: item.rol === 'admin' ? 'secondary.main' : 'primary.main', fontSize: '0.72rem' }}>{item.nombre?.charAt(0)?.toUpperCase()}</Avatar><Typography variant="body2" sx={{ fontWeight: 600 }}>{item.nombre}</Typography></Stack></TableCell>
                   <TableCell>{item.correo}</TableCell><TableCell><Chip size="small" label={item.rol === 'admin' ? 'Administrador' : 'Cliente'} variant="outlined" /></TableCell><TableCell><Chip size="small" label={item.estado} color={item.estado === 'activo' ? 'success' : 'default'} variant="outlined" /></TableCell>
                   <TableCell align="right"><Button size="small" startIcon={<EditRoundedIcon />} onClick={() => openEdit(item)} disabled={item.id === user?.id}>Editar</Button></TableCell>
                 </TableRow>)}
-                {!filteredUsers.length && <TableRow><TableCell colSpan={5} align="center">No hay usuarios que coincidan con la búsqueda.</TableCell></TableRow>}
+                {!usersLoading && !filteredUsers.length && <TableRow><TableCell colSpan={5} align="center">No hay usuarios que coincidan con la búsqueda.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </TableContainer>

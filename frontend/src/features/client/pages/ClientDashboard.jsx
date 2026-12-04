@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
@@ -18,7 +17,6 @@ import TravelImage from '../../../shared/components/TravelImage.jsx'
 import DashboardLayout from '../../../shared/components/DashboardLayout.jsx'
 import { useAuth } from '../../../shared/context/useAuth.js'
 import { destinations } from '../../landing/data/travelData.js'
-import { updateUser } from '../../../shared/services/userService.js'
 
 const demoNextTrip = {
   destination: 'Cartagena de Indias',
@@ -31,25 +29,11 @@ const demoNextTrip = {
 }
 
 const ClientDashboard = () => {
-  const { user, refreshSession } = useAuth()
-  const [favorites, setFavorites] = useState(['amalfi', 'bali'])
-  const [profile, setProfile] = useState({ nombre: user?.nombre || '', telefono: user?.telefono || '' })
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  const { user, isReadOnly } = useAuth()
 
-  const toggleFavorite = (id) => setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
+  const favorites = ['amalfi', 'bali']
 
-  const saveProfile = (event) => {
-    event.preventDefault()
-    setError('')
-    try {
-      updateUser(user.id, profile)
-      refreshSession()
-      setMessage('Tu información se actualizó en este navegador.')
-    } catch (saveError) {
-      setError(saveError.message || 'No fue posible actualizar el perfil.')
-    }
-  }
+
 
   const favoriteDestinations = destinations.filter((destination) => favorites.includes(destination.id))
   const firstName = user?.nombre?.trim().split(' ')[0] || 'Viajero'
@@ -115,7 +99,6 @@ const ClientDashboard = () => {
                 <Stack sx={{ justifyContent: 'center', p: 1.8, minWidth: 0 }}>
                   <Typography variant="caption" color="secondary.dark">{destination.country}</Typography>
                   <Typography variant="subtitle1" sx={{ fontWeight: 700, color: 'primary.dark' }}>{destination.name}</Typography>
-                  <Button size="small" color="inherit" onClick={() => toggleFavorite(destination.id)} sx={{ alignSelf: 'flex-start', minHeight: 30, px: 0, color: 'text.secondary' }}>Quitar de guardados</Button>
                 </Stack>
               </Paper>
             )) : <Paper sx={{ p: 3 }}><Typography color="text.secondary">Aún no tienes destinos guardados. Explora y añade los que te inspiren.</Typography></Paper>}
@@ -131,19 +114,61 @@ const ClientDashboard = () => {
           </Paper>
         </Box>
 
-        <Paper id="perfil" sx={{ p: { xs: 2.5, md: 3.5 }, border: '1px solid rgba(24,52,60,.1)' }}>
+
+        <Paper
+          id="perfil"
+          sx={{
+            p: { xs: 2.5, md: 3.5 },
+            border: '1px solid rgba(24,52,60,.1)'
+          }}
+        >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
-            <Avatar sx={{ bgcolor: 'primary.main' }}>{firstName.charAt(0).toUpperCase()}</Avatar>
-            <Box><Typography variant="h5" component="h2" color="primary.dark">Tu perfil</Typography><Typography variant="caption" color="text.secondary">Información guardada en este navegador.</Typography></Box>
+            <Avatar sx={{ bgcolor: 'primary.main' }}>
+              {firstName.charAt(0).toUpperCase()}
+            </Avatar>
+
+            <Box>
+              <Typography variant="h5" component="h2" color="primary.dark">
+                Tu perfil
+              </Typography>
+
+              <Typography variant="caption" color="text.secondary">
+                Información de tu cuenta.
+              </Typography>
+            </Box>
           </Box>
-          {message && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMessage('')}>{message}</Alert>}
-          {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-          <Stack component="form" onSubmit={saveProfile} direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-            <TextField label="Nombre completo" value={profile.nombre} onChange={(event) => setProfile((current) => ({ ...current, nombre: event.target.value }))} fullWidth />
-            <TextField label="Teléfono" value={profile.telefono} onChange={(event) => setProfile((current) => ({ ...current, telefono: event.target.value }))} fullWidth />
-            <Button type="submit" variant="contained" sx={{ flexShrink: 0 }}>Guardar perfil</Button>
+
+          {isReadOnly && (
+            <Alert severity="info" sx={{ mb: 2 }}>
+              Tu cuenta tiene permisos de consulta. No puedes modificar información.
+            </Alert>
+          )}
+
+          <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
+            <TextField
+              label="Nombre completo"
+              value={user?.nombre || ''}
+              fullWidth
+              slotProps={{
+                htmlInput: { readOnly: true }
+              }}
+            />
+
+            <TextField
+              label="Correo electrónico"
+              value={user?.correo || ''}
+              fullWidth
+              slotProps={{
+                htmlInput: { readOnly: true }
+              }}
+            />
           </Stack>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>Correo de la cuenta: {user?.correo}</Typography>
+
+          <Box sx={{ mt: 2 }}>
+            <Typography variant="caption" color="text.secondary">
+              Roles asignados: {user?.roles?.join(', ')}
+            </Typography>
+          </Box>
         </Paper>
       </Stack>
     </DashboardLayout>

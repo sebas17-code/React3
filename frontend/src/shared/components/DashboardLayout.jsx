@@ -55,8 +55,8 @@ const DashboardLayout = ({ children, role = 'cliente', title = 'Mi espacio', sub
   const items = isAdmin ? adminItems : clientItems
   const initials = (user?.nombre || 'V').split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase()
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await logout()
     navigate(ROUTES.home, { replace: true })
   }
 
