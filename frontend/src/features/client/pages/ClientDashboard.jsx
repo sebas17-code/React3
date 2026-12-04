@@ -50,8 +50,6 @@ const ClientDashboard = () => {
           <Chip icon={<LuggageRoundedIcon />} label="Espacio de viajero" color="primary" variant="outlined" />
         </Box>
 
-        <Alert severity="info" variant="outlined">Panel demostrativo: los viajes y reservas que ves aquí son ejemplos y no corresponden a compras reales.</Alert>
-
         <Paper id="proximo-viaje" sx={{ overflow: 'hidden', border: '1px solid rgba(24,52,60,.1)' }}>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.08fr .92fr' }, minHeight: { md: 390 } }}>
             <Box sx={{ position: 'relative', minHeight: { xs: 260, md: 'auto' } }}>

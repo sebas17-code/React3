@@ -134,8 +134,6 @@ const saveEdit = async () => {
           <Box><Typography variant="overline" color="secondary.dark">HORIZONTE EXQUISITO · ADMINISTRACIÓN</Typography><Typography variant="h3" component="h1" sx={{ mt: 0.7, color: 'primary.dark', fontFamily: 'Georgia, "Times New Roman", serif' }}>Buen día, equipo.</Typography><Typography color="text.secondary" sx={{ mt: 0.8 }}>Este es el estado general de tu agencia demostrativa.</Typography></Box>
           <Chip label="Modo demostración" color="warning" variant="outlined" />
         </Box>
-        {notice && <Alert severity="success" onClose={() => setNotice('')}>{notice}</Alert>}
-        <Alert severity="info" variant="outlined">Las reservas, ingresos y métricas que aparecen en este panel son datos de ejemplo. No representan operaciones reales.</Alert>
 
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', xl: 'repeat(4, 1fr)' }, gap: 1.5 }}>
           <Metric label="Clientes registrados" value={String(clients.length).padStart(2, '0')} detail="Cuentas locales" icon={<Groups2OutlinedIcon />} />
