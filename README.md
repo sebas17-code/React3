@@ -79,7 +79,7 @@ flowchart TD
 |---|---|
 | Backend Render | [https://react3-tfql.onrender.com](https://react3-tfql.onrender.com) |
 | Estado de la API | [https://react3-tfql.onrender.com/](https://react3-tfql.onrender.com/) |
-| Frontend Vercel | **Pendiente de registrar aquí:** dominio público asignado por Vercel |
+| Frontend Vercel | https://react3-colse.vercel.app/](https://react3-colse.vercel.app/) |
 | Repositorio GitHub | [https://github.com/sebas17-code/React3](https://github.com/sebas17-code/React3) |
 | Consola Neon | [https://console.neon.tech/](https://console.neon.tech/) |
 
