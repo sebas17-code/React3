@@ -798,7 +798,8 @@ Los archivos `.env.example` deben permanecer versionados.
 - Confirmar el flujo de registro y recuperación demo en el frontend desplegado.
 
 ---
-
+## Autor
+Sebastian Monsalve
 <p align="center">
   **🌅 Horizonte Exquisito — Cada destino comienza con una experiencia.**
 </p>
